@@ -21,6 +21,36 @@ The /plus subscription page, Plus badges, the model-picker Plus mark and the har
 - New `test/plus-upsells.test.js` (3 tests) passes in Chromium and Firefox, including look-alikes that must stay visible.
 - 10 tests in `test/userscript.test.js` were already failing on v0.2.5 (they expect v0.2.2's reversible, inert-free behavior and visible app banners); unchanged by this release.
 
+## [0.2.5] - 2026-11-21
+
+### Added
+
+- Hides JanitorAI's "get the app" banners again. Containers with `_appPromotionContainer_`, `bentoAppPromotionBanner_` or `bentoAppBanner_` classes are hidden when their text contains an "open/get the app" phrase plus app-store wording, an app button, or very little other text.
+- Menu count now reports Plus elements and app-promotion banners separately.
+
+### Changed
+
+- The Plus popup's overlay is now marked with `aria-hidden="true"` and `inert`, and app banners with `inert`.
+- Removed v0.2.2's reconcile pass: the observer now only reacts to added elements, so a marked overlay stays hidden after the popup closes or moves.
+
+## [0.2.4] - 2026-11-21
+
+### Changed
+
+- Plus memory-upgrade banner is now matched by its confirmed class, `div.hp-plus-banner` (from a redacted DOM capture), instead of by its text.
+
+## [0.2.3] - 2026-11-20
+
+### Added
+
+- Hides the Plus memory-upgrade banner ("Don't let your characters forget you") by matching its three lines of copy and hiding the innermost container that holds them.
+
+## [Unreleased diagnostic] - 2026-09-28
+
+### Added
+
+- Separate experimental userscript, `experimental/nag-eater-diagnostic.user.js`, with an element picker that produces a redacted structural report for bug reports. It hides nothing and is GitHub-only. See `docs/experimental-diagnostic.md`.
+
 ## [0.2.2] - 2026-09-28
 
 ### Fixed
