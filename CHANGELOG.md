@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.6] - 2026-12-03
+
+### Added
+
+Hides the remaining JanitorAI Plus upsells found in the production bundle on 2026-12-03:
+
+- Home feed Plus card in the character grid (`hp-plus-grid-card`) and the home banner wrapper (`hp-plus-card-wrapper`).
+- Slow-chat / long-chat "priority" Plus card in chat (SlowChatPriorityUpsell).
+- Plus pitch dialog/sheet (PremiumPitchModal), including the onboarding popup that opens after a few messages.
+- Profile-customization Plus card and the gold-username "Subscribe now" preview in profile settings.
+- "Plus" entry in the account menu.
+
+The /plus subscription page, Plus badges, the model-picker Plus mark and the hard "this model needs a subscription" notice stay visible.
+
+### Testing
+
+- New `test/plus-upsells.test.js` (3 tests) passes in Chromium and Firefox, including look-alikes that must stay visible.
+- 10 tests in `test/userscript.test.js` were already failing on v0.2.5 (they expect v0.2.2's reversible, inert-free behavior and visible app banners); unchanged by this release.
+
 ## [0.2.2] - 2026-09-28
 
 ### Fixed

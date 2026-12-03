@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         JanitorAI Nag Eater
 // @namespace    https://github.com/transientclover-ui/janitorai-nag-eater
-// @version      0.2.5
-// @description  Hides JanitorAI Plus and confirmed app-promotion banners.
+// @version      0.2.6
+// @description  Hides JanitorAI Plus upsells (popups, banners, cards, nudges, menu entry) and confirmed app-promotion banners.
 // @author       JanitorAI Nag Eater contributors
 // @license      MIT
 // @match        https://janitorai.com/*
@@ -19,6 +19,30 @@
   // and stable for the Plus memory-upgrade banner.
   const PLUS_MEMORY_BANNER_SELECTOR = 'div.hp-plus-banner';
   const MODAL_OVERLAY_SELECTOR = '[class*="_modalOverlay_"]';
+  // Other Plus upsell surfaces, each confirmed against JanitorAI's production
+  // bundle on 2026-12-03 (component names in comments). Plain selectors are
+  // grouped; every :has() selector gets its own rule so a browser that cannot
+  // parse one does not drop the others.
+  const PLUS_UPSELL_SELECTORS = [
+    // Home feed: Plus card in the character grid and the banner's wrapper.
+    '.hp-plus-grid-card',
+    '.hp-plus-card-wrapper',
+    // ProfileCustomizationPanel: "customize your profile with Plus" card.
+    'section[class*="_upsellCard_"]',
+    // ProfileSettings: gold-username preview with "Subscribe now".
+    'section[class*="_goldNudge_"]',
+    // Account menu: "Plus" entry linking to the subscription page.
+    '[class*="_plusItem_"]',
+  ];
+  const PLUS_UPSELL_HAS_SELECTORS = [
+    // SlowChatPriorityUpsell: slow-chat / long-chat inline Plus card. The
+    // CTA check keeps the unrelated preference-chooser nudge visible.
+    'aside[class*="_nudge_"][aria-labelledby]:has(button[class*="_cta_"])',
+    // PremiumPitchModal: Plus pitch dialog/sheet (onboarding auto-popup,
+    // profile and chat triggers). The /plus page renders the same pitch
+    // inline, outside a dialog, so it stays visible there.
+    '[role="dialog"][aria-modal="true"]:has([class*="_pitch_"])',
+  ];
   const APP_BANNER_CONTAINER_SELECTOR =
     '[class*="_appPromotionContainer_"]' +
     ', [class*="bentoAppPromotionBanner_"]' +
@@ -45,7 +69,13 @@
     ${MODAL_OVERLAY_SELECTOR}:has(${PLUS_SURFACE_SELECTOR}) {
       display: none !important;
     }
-  `;
+
+    ${PLUS_UPSELL_SELECTORS.join(',\n    ')} {
+      display: none !important;
+    }
+  ` + PLUS_UPSELL_HAS_SELECTORS
+    .map(selector => `\n    ${selector} {\n      display: none !important;\n    }\n`)
+    .join('');
   (document.head || document.documentElement).append(style);
 
   function suppressSurface(surface) {
@@ -157,7 +187,37 @@
     for (const surface of root.querySelectorAll(PLUS_SURFACE_SELECTOR)) {
       suppressSurface(surface);
     }
+
+    // CSS already hides these; this only feeds the menu count.
+    for (const selector of upsellSelectors) {
+      if (root.matches(selector)) {
+        countUpsell(root);
+      }
+      for (const upsell of root.querySelectorAll(selector)) {
+        countUpsell(upsell);
+      }
+    }
   }
+
+  function countUpsell(element) {
+    if (!suppressedSurfaces.has(element)) {
+      suppressedSurfaces.add(element);
+      suppressedCount += 1;
+    }
+  }
+
+  // Drop selectors this browser cannot parse instead of throwing in scan().
+  const upsellSelectors = [
+    ...PLUS_UPSELL_SELECTORS,
+    ...PLUS_UPSELL_HAS_SELECTORS,
+  ].filter(selector => {
+    try {
+      document.documentElement.matches(selector);
+      return true;
+    } catch {
+      return false;
+    }
+  });
 
   GM_registerMenuCommand('Show suppressed promotion count', () => {
     const surfaceNoun = suppressedCount === 1 ? 'element' : 'elements';
